@@ -4,7 +4,9 @@
 //
 // Layout da aba (linhas de título mescladas nas primeiras linhas, dados a partir da 1ª linha
 // com Fornecedor preenchido): Nro | Fornecedor | Contrato | Vencimento Contrato |
-// Compra Direta ou Licitação | Status Compra/Renov | (Mês | Gasto) x12 | Total Previsto | Total Gasto.
+// Compra Direta ou Licitação | Observação | Responsavel | (Mês | Gasto) x12 | Total Previsto |
+// Total Gasto. Todas as linhas de contrato entram nos totais (inclusive "não será renovado"), para
+// bater com o SUBTOTAL da planilha.
 // A resolução de coluna é por nome do cabeçalho (com fallback posicional) para resistir a
 // pequenos ajustes de layout na planilha, no mesmo espírito de processSheetTable.
 
@@ -43,11 +45,7 @@ function parseContratosSheet(response) {
     const idxFornecedor = findCol('Fornecedor', 1);
     const idxVencimento = findCol('Vencimento Contrato', 3);
     const idxTipo = findCol('Compra Direta ou Licitação', 4);
-    const idxObservacao = findCol('Observação', 5);
     const idxResponsavel = findCol('Responsavel', 6);
-    // Contratos marcados como "não será renovado" na coluna Observação são ignorados em
-    // todas as views de Contratos (Acompanhamento e Indicadores Gestão).
-    const NAO_RENOVAR_MARKER = normalizeString('não será renovado');
 
     // Pares (Mês, Gasto) — localizados pelo nome do mês, com fallback posicional a partir da
     // coluna 7 (após Responsavel, 2 colunas por mês), caso o cabeçalho não seja reconhecido.
@@ -62,15 +60,15 @@ function parseContratosSheet(response) {
         const cellValues = row.c.map(cell => cell ? (cell.f !== undefined && cell.f !== null ? cell.f : cell.v) : '');
         const cellStr = (idx) => (cellValues[idx] !== undefined && cellValues[idx] !== null) ? cellValues[idx].toString().trim() : '';
 
-        // Linhas de rodapé (subtotal, nota "Planilha oficial da DA", link da planilha) não têm
-        // número em Nro (coluna A) — só linhas de contrato real são numeradas 1, 2, 3...
-        if (!cellStr(idxNro)) return;
-
         const fornecedor = cellStr(idxFornecedor);
         if (!fornecedor || normalizeString(fornecedor) === 'fornecedor') return;
 
-        const observacao = cellStr(idxObservacao);
-        if (normalizeString(observacao).includes(NAO_RENOVAR_MARKER)) return;
+        // Linhas de rodapé (SUBTOTAL, nota "Planilha oficial da DA", link da planilha) não têm
+        // número em Nro (coluna A). Uma linha sem Nro só é contrato quando traz valores e não é
+        // uma linha de subtotal/total — assim somamos tudo que a planilha soma (ex.: contrato
+        // ainda sem número) sem contar o SUBTOTAL como se fosse mais um contrato.
+        const semNro = !cellStr(idxNro);
+        if (semNro && /^\s*(sub\s*)?total\b/i.test(fornecedor)) return;
 
         const vencimentoStr = cellStr(idxVencimento);
         const monthly = monthCols.map(mc => {
@@ -88,6 +86,11 @@ function parseContratosSheet(response) {
             };
         });
 
+        const totalPrevisto = monthly.reduce((acc, m) => acc + m.previsto, 0);
+        const totalGasto = monthly.reduce((acc, m) => acc + m.gasto, 0);
+        // Sem Nro e sem nenhum valor = nota/link de rodapé, não um contrato.
+        if (semNro && totalPrevisto === 0 && totalGasto === 0) return;
+
         results.push({
             fornecedor,
             vencimentoStr,
@@ -95,8 +98,8 @@ function parseContratosSheet(response) {
             tipoContratacao: cellStr(idxTipo) || '-',
             responsavel: cellStr(idxResponsavel) || '-',
             monthly,
-            totalPrevisto: monthly.reduce((acc, m) => acc + m.previsto, 0),
-            totalGasto: monthly.reduce((acc, m) => acc + m.gasto, 0)
+            totalPrevisto,
+            totalGasto
         });
     });
 
