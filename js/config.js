@@ -12,6 +12,9 @@ const PREFEITURA_SHEET_NAME = "Resumo Reuniao Prefeito";
 // incluir um novo ano, basta acrescentar uma linha em CONTRATOS_ABAS com o nome exato da aba.
 // ATENÇÃO: o Google Sheets devolve silenciosamente a 1ª aba quando o nome informado não existe.
 const CONTRATOS_SPREADSHEET_ID = "1qp4y5wHSpQosfdkHg5xOWILmePPIQ2TnzlHHsNjhxgU";
+// Ano em execução: é o que a tela Acompanhamento sempre exibe (sem seletor) e o ano que
+// Indicadores Gestão mostra ao abrir. Trocar aqui quando o ano seguinte passar a ser o executado.
+const CONTRATOS_ANO_EM_EXECUCAO = 2026;
 const CONTRATOS_ABAS = [
     { ano: 2026, sheet: "Em Execução 2026", rotulo: "2026 — Em execução" },
     { ano: 2027, sheet: "Previsto 2027", rotulo: "2027 — Previsto" }

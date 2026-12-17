@@ -1,6 +1,7 @@
 // Contratos: lê as abas de uma planilha separada do portfólio de projetos, uma por ano
 // (ver CONTRATOS_SPREADSHEET_ID/CONTRATOS_ABAS em js/config.js): "Em Execução 2026", "Previsto 2027"...
-// Um seletor de ano (Acompanhamento e Indicadores Gestão) escolhe qual ano as telas exibem.
+// Acompanhamento mostra sempre o ano em execução (CONTRATOS_ANO_EM_EXECUCAO); Indicadores Gestão tem
+// um seletor "Visão" para consultar os demais anos (série histórica / previsão).
 // Independente da cadeia principal de fetch — se falhar, só as views de Contratos ficam indisponíveis.
 //
 // Layout da aba (linhas de título mescladas nas primeiras linhas, dados a partir da 1ª linha
@@ -11,22 +12,28 @@
 // A resolução de coluna é por nome do cabeçalho (com fallback posicional) para resistir a
 // pequenos ajustes de layout na planilha, no mesmo espírito de processSheetTable.
 
-// Mostra uma mensagem (erro ou "carregando") nas tabelas de Contratos do ano selecionado.
-function showContratosMensagem(texto, cor) {
+// Tabelas da tela Acompanhamento (sempre o ano em execução) e da tela Indicadores Gestão (ano
+// escolhido no seletor "Visão").
+const CONTRATOS_TABELAS_ACOMPANHAMENTO = ['contratos-acompanhamento-body'];
+const CONTRATOS_TABELAS_INDICADORES = ['contratos-5meses-body', 'contratos-desvio-body', 'contratos-futuros-body', 'contratos-extras-body'];
+
+// Mostra uma mensagem (erro ou "carregando") nas tabelas indicadas.
+function showContratosMensagem(ids, texto, cor) {
     const msg = `<tr><td colspan="6" style="text-align:center; padding:24px; color:${cor};">${texto}</td></tr>`;
-    ['contratos-acompanhamento-body', 'contratos-5meses-body', 'contratos-desvio-body', 'contratos-futuros-body'].forEach(id => {
+    ids.forEach(id => {
         const el = document.getElementById(id);
         if (el) el.innerHTML = msg;
     });
 }
 
-function showContratosError() {
-    showContratosMensagem('Não foi possível carregar os dados de Contratos.', 'var(--color-danger)');
+function showContratosError(ids) {
+    showContratosMensagem(ids, 'Não foi possível carregar os dados de Contratos.', 'var(--color-danger)');
 }
 
+// Ano que as telas de Contratos mostram ao abrir: o ano em execução (não o do calendário, para a
+// visão não "pular" sozinha para a aba de previsão na virada do ano).
 function getContratosAnoPadrao() {
-    const anoAtual = new Date().getFullYear();
-    return CONTRATOS_ABAS.some(a => a.ano === anoAtual) ? anoAtual : CONTRATOS_ABAS[0].ano;
+    return CONTRATOS_ABAS.some(a => a.ano === CONTRATOS_ANO_EM_EXECUCAO) ? CONTRATOS_ANO_EM_EXECUCAO : CONTRATOS_ABAS[0].ano;
 }
 
 // Lê todas as abas de Contratos (uma por ano). Cada ano é independente: se uma aba falhar, só a
@@ -47,6 +54,7 @@ function fetchContratosData() {
         script.id = scriptId;
         script.onerror = () => {
             contratosByYear[aba.ano] = { erro: true };
+            if (aba.ano === CONTRATOS_ANO_EM_EXECUCAO) renderContratosAcompanhamento();
             if (aba.ano === contratosAnoSelecionado) applyContratosAno();
         };
         const antiCache = new Date().getTime();
@@ -163,33 +171,36 @@ function parseContratosSheet(response) {
 function handleContratosResponse(ano, response) {
     contratosByYear[ano] = parseContratosSheet(response);
     if (contratosAnoSelecionado === null) contratosAnoSelecionado = getContratosAnoPadrao();
+    // Acompanhamento é sempre o ano em execução; Indicadores seguem o seletor "Visão".
+    if (ano === CONTRATOS_ANO_EM_EXECUCAO) {
+        populateContratosResponsavelFilter();
+        renderContratosAcompanhamento();
+    }
     if (ano === contratosAnoSelecionado) applyContratosAno();
 }
 
-// --- Seleção de ano (série histórica) ---------------------------------------------------
+// --- Seleção de ano em Indicadores Gestão (série histórica) -----------------------------
 
-// Mês de referência ("mês corrente") para o ano em exibição: no ano atual é o mês real; num ano
-// futuro ainda não passou nenhum mês (0); num ano já encerrado, passaram todos (12).
-function getContratosMesReferencia() {
+// Mês de referência ("mês corrente") para um ano: no ano atual é o mês real; num ano futuro ainda
+// não passou nenhum mês (0); num ano já encerrado, passaram todos (12).
+function getContratosMesReferencia(ano) {
     const now = new Date();
     const anoAtual = now.getFullYear();
-    const ano = contratosAnoSelecionado === null ? anoAtual : contratosAnoSelecionado;
+    if (ano === undefined) ano = getContratosAnoExibido();
     if (ano === anoAtual) return now.getMonth();
     return ano > anoAtual ? 0 : 12;
 }
 
 function getContratosAnoExibido() {
-    return contratosAnoSelecionado === null ? new Date().getFullYear() : contratosAnoSelecionado;
+    return contratosAnoSelecionado === null ? getContratosAnoPadrao() : contratosAnoSelecionado;
 }
 
-// Mantém os dois seletores de ano (Acompanhamento e Indicadores Gestão) iguais.
+// Seletor de ano de Indicadores Gestão.
 function syncContratosAnoSelects() {
-    ['select-ano-contratos', 'select-ano-contratos-ind'].forEach(id => {
-        const select = document.getElementById(id);
-        if (!select) return;
-        select.innerHTML = CONTRATOS_ABAS.map(a => `<option value="${a.ano}">${escapeHtml(a.rotulo)}</option>`).join('');
-        if (contratosAnoSelecionado !== null) select.value = String(contratosAnoSelecionado);
-    });
+    const select = document.getElementById('select-ano-contratos-ind');
+    if (!select) return;
+    select.innerHTML = CONTRATOS_ABAS.map(a => `<option value="${a.ano}">${escapeHtml(a.rotulo)}</option>`).join('');
+    if (contratosAnoSelecionado !== null) select.value = String(contratosAnoSelecionado);
 }
 
 function setContratosAno(ano) {
@@ -199,7 +210,8 @@ function setContratosAno(ano) {
     applyContratosAno();
 }
 
-// Carrega o ano selecionado em contractsList/contractsExtras e redesenha as duas views.
+// Carrega o ano selecionado em contractsList/contractsExtras e redesenha Indicadores Gestão
+// (o Acompanhamento não muda: é sempre o ano em execução).
 function applyContratosAno() {
     syncContratosAnoSelects();
     const dados = contratosByYear[contratosAnoSelecionado];
@@ -207,31 +219,31 @@ function applyContratosAno() {
     if (!dados) {
         contractsList = [];
         contractsExtras = [];
-        showContratosMensagem(`Carregando dados de ${contratosAnoSelecionado}...`, 'var(--text-muted)');
+        showContratosMensagem(CONTRATOS_TABELAS_INDICADORES, `Carregando dados de ${contratosAnoSelecionado}...`, 'var(--text-muted)');
         return;
     }
     if (dados.erro) {
         contractsList = [];
         contractsExtras = [];
-        showContratosError();
+        showContratosError(CONTRATOS_TABELAS_INDICADORES);
         return;
     }
 
     contractsList = dados.contracts;
     contractsExtras = dados.extras;
-    populateContratosResponsavelFilter();
-    renderContratosAcompanhamento();
     renderContratosIndicadores();
 }
 
-// Preenche o select de Responsável com os valores distintos encontrados na planilha, mantendo
-// a seleção atual quando ainda for válida após um "Atualizar Dados".
+// Preenche o select de Responsável (Acompanhamento) com os valores distintos do ano em execução,
+// mantendo a seleção atual quando ainda for válida após um "Atualizar Dados".
 function populateContratosResponsavelFilter() {
     const select = document.getElementById('select-resp-contratos');
     if (!select) return;
 
+    const dadosAcomp = contratosByYear[CONTRATOS_ANO_EM_EXECUCAO];
+    const listaAcomp = dadosAcomp && dadosAcomp.contracts ? dadosAcomp.contracts : [];
     const current = select.value;
-    const responsaveis = [...new Set(contractsList.map(c => c.responsavel).filter(r => r && r !== '-'))]
+    const responsaveis = [...new Set(listaAcomp.map(c => c.responsavel).filter(r => r && r !== '-'))]
         .sort((a, b) => a.localeCompare(b, 'pt-BR'));
 
     select.innerHTML = '<option value="">Todos os Responsáveis</option>' +
@@ -246,9 +258,22 @@ function renderContratosAcompanhamento() {
     const tbody = document.getElementById('contratos-acompanhamento-body');
     if (!tbody) return;
 
-    const yearNow = getContratosAnoExibido();
+    // Acompanhamento é sempre o ano em execução (aba "Em Execução"), independente do seletor
+    // "Visão" de Indicadores Gestão.
+    const yearNow = CONTRATOS_ANO_EM_EXECUCAO;
     const anoEl = document.getElementById('contratos-ano-atual');
     if (anoEl) anoEl.innerText = yearNow;
+
+    const dadosAcomp = contratosByYear[CONTRATOS_ANO_EM_EXECUCAO];
+    if (!dadosAcomp) {
+        showContratosMensagem(CONTRATOS_TABELAS_ACOMPANHAMENTO, 'Carregando dados de Contratos...', 'var(--text-muted)');
+        return;
+    }
+    if (dadosAcomp.erro) {
+        showContratosError(CONTRATOS_TABELAS_ACOMPANHAMENTO);
+        return;
+    }
+    const listaAcomp = dadosAcomp.contracts;
 
     const searchInput = document.getElementById('input-busca-contratos');
     const term = searchInput ? normalizeString(searchInput.value) : '';
@@ -257,7 +282,7 @@ function renderContratosAcompanhamento() {
     const respSelect = document.getElementById('select-resp-contratos');
     const respFilter = respSelect ? respSelect.value : '';
 
-    let items = contractsList.filter(c => {
+    let items = listaAcomp.filter(c => {
         if (term && !normalizeString(c.fornecedor).includes(term)) return false;
         if (respFilter && c.responsavel !== respFilter) return false;
         return true;
@@ -270,7 +295,7 @@ function renderContratosAcompanhamento() {
         return dir === 'desc' ? (b.vencimentoDate - a.vencimentoDate) : (a.vencimentoDate - b.vencimentoDate);
     });
 
-    const contratosHtml = items.map(c => {
+    tbody.innerHTML = items.map(c => {
         const isExpiringThisYear = c.vencimentoDate && c.vencimentoDate.getFullYear() === yearNow;
         return `
         <tr class="${isExpiringThisYear ? 'row-contract-expiring' : ''}">
@@ -281,40 +306,7 @@ function renderContratosAcompanhamento() {
             <td class="col-contrato-tipo" data-label="Tipo de Contratação">${escapeHtml(c.tipoContratacao)}</td>
             <td class="col-contrato-resp" data-label="Responsável">${escapeHtml(c.responsavel)}</td>
         </tr>`;
-    }).join('');
-
-    // Grupo separado no fim da tabela: Custos Adicionais Previstos. Só o total geral previsto e
-    // gasto (sem totais por mês) e fora dos totais do orçamento. Não tem responsável, então o
-    // filtro por Responsável o oculta; a busca por texto continua valendo.
-    const extras = contractsExtras.filter(e => !respFilter && (!term || normalizeString(e.fornecedor).includes(term)));
-    let extrasHtml = '';
-    if (extras.length > 0) {
-        const extrasPrevisto = extras.reduce((acc, e) => acc + e.totalPrevisto, 0);
-        const extrasGasto = extras.reduce((acc, e) => acc + e.totalGasto, 0);
-        extrasHtml = `
-        <tr class="row-contrato-extras-title">
-            <td colspan="6">Custos Adicionais Previstos <span class="extras-note">— previstos, ainda sem decisão de entrar no orçamento; não somam nos totais acima nem nos Indicadores</span></td>
-        </tr>
-        ${extras.map(e => `
-        <tr>
-            <td class="col-contrato-forn" data-label="Fornecedor / Objeto">${escapeHtml(e.fornecedor)}</td>
-            <td class="col-contrato-venc" data-label="Vencimento">-</td>
-            <td class="col-contrato-valor" data-label="Total Previsto (Ano)">${formatCurrencyBRL(e.totalPrevisto)}</td>
-            <td class="col-contrato-valor" data-label="Total Pago (Ano)">${formatCurrencyBRL(e.totalGasto)}</td>
-            <td class="col-contrato-tipo" data-label="Periodicidade">${escapeHtml(e.periodicidade)}</td>
-            <td class="col-contrato-resp" data-label="Responsável">-</td>
-        </tr>`).join('')}
-        <tr class="row-contrato-extras-total">
-            <td class="col-contrato-forn" data-label="Total Custos Adicionais">Total Custos Adicionais Previstos</td>
-            <td class="col-contrato-venc"></td>
-            <td class="col-contrato-valor" data-label="Total Previsto (Ano)">${formatCurrencyBRL(extrasPrevisto)}</td>
-            <td class="col-contrato-valor" data-label="Total Pago (Ano)">${formatCurrencyBRL(extrasGasto)}</td>
-            <td class="col-contrato-tipo"></td>
-            <td class="col-contrato-resp"></td>
-        </tr>`;
-    }
-
-    tbody.innerHTML = (contratosHtml + extrasHtml) || '<tr><td colspan="6" style="text-align:center; padding:32px;">Nenhum contrato encontrado.</td></tr>';
+    }).join('') || '<tr><td colspan="6" style="text-align:center; padding:32px;">Nenhum contrato encontrado.</td></tr>';
 
     renderContratosSemPagamento();
 }
@@ -323,9 +315,12 @@ function renderContratosAcompanhamento() {
 // preenchido — distingue de "-" (que na planilha significa "sem gasto neste mês", já
 // informado) olhando o texto bruto da célula em parseContratosSheet (gastoInformado).
 function getContratosSemPagamento() {
-    const currentMonthIndex = getContratosMesReferencia(); // 0 = Janeiro; 12 = ano já encerrado
+    // Quadro do Acompanhamento: sempre o ano em execução.
+    const currentMonthIndex = getContratosMesReferencia(CONTRATOS_ANO_EM_EXECUCAO); // 0 = Janeiro; 12 = ano já encerrado
+    const dadosAcomp = contratosByYear[CONTRATOS_ANO_EM_EXECUCAO];
+    const listaAcomp = dadosAcomp && dadosAcomp.contracts ? dadosAcomp.contracts : [];
 
-    const contratosComGap = contractsList
+    const contratosComGap = listaAcomp
         .map(c => ({
             contrato: c,
             gaps: c.monthly
@@ -479,6 +474,38 @@ function renderContratosPagamentosFuturos() {
             <td class="col-contrato-resp" data-label="Responsável">${escapeHtml(c.responsavel)}</td>
         </tr>
     `).join('') || '<tr><td colspan="4" style="text-align:center; padding:24px;">Nenhum contrato com pagamento futuro pendente.</td></tr>';
+}
+
+// Grupo "Custos Adicionais Previstos" (só existe nas abas de previsão): fica separado, no fim de
+// Indicadores Gestão, apenas com o total geral previsto e gasto (sem totais por mês). Não entra
+// nos totais do orçamento nem nos gráficos, pois ainda não se sabe se será incluído.
+function renderContratosExtras() {
+    const card = document.getElementById('contratos-extras-grupo');
+    const tbody = document.getElementById('contratos-extras-body');
+    if (!card || !tbody) return;
+
+    card.style.display = contractsExtras.length > 0 ? '' : 'none';
+    if (contractsExtras.length === 0) {
+        tbody.innerHTML = '';
+        return;
+    }
+
+    const totalPrevisto = contractsExtras.reduce((acc, e) => acc + e.totalPrevisto, 0);
+    const totalGasto = contractsExtras.reduce((acc, e) => acc + e.totalGasto, 0);
+
+    tbody.innerHTML = contractsExtras.map(e => `
+        <tr>
+            <td class="col-contrato-forn" data-label="Fornecedor / Objeto">${escapeHtml(e.fornecedor)}</td>
+            <td class="col-contrato-tipo" data-label="Periodicidade">${escapeHtml(e.periodicidade)}</td>
+            <td class="col-contrato-valor" data-label="Total Previsto">${formatCurrencyBRL(e.totalPrevisto)}</td>
+            <td class="col-contrato-valor" data-label="Total Gasto">${formatCurrencyBRL(e.totalGasto)}</td>
+        </tr>`).join('') + `
+        <tr class="row-contrato-extras-total">
+            <td class="col-contrato-forn" data-label="Total">Total Custos Adicionais Previstos</td>
+            <td class="col-contrato-tipo"></td>
+            <td class="col-contrato-valor" data-label="Total Previsto">${formatCurrencyBRL(totalPrevisto)}</td>
+            <td class="col-contrato-valor" data-label="Total Gasto">${formatCurrencyBRL(totalGasto)}</td>
+        </tr>`;
 }
 
 // Soma Previsto/Gasto de Janeiro até o índice de mês informado (inclusive), somando todos os contratos.
@@ -648,6 +675,7 @@ function renderContratosIndicadores() {
     setText('contratos-saldo', formatCurrencyBRL(totalPrevisto - totalGasto));
 
     renderContratosVencimento5Meses();
+    renderContratosExtras();
     renderContratosDesvioTable();
     renderContratosPagamentosFuturos();
     buildContratosOrcamentoChart();

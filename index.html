@@ -624,10 +624,6 @@
 
 			<section id="pane-contratos-acompanhamento" class="view-pane">
 				<div class="table-toolbar" style="justify-content: space-between; flex-wrap: wrap; row-gap: 12px;">
-					<div style="display:flex; align-items:center; gap:8px;">
-							<label for="select-ano-contratos">Visão:</label>
-							<select id="select-ano-contratos" class="select-sort" onchange="setContratosAno(this.value)"></select>
-						</div>
 						<div style="display:flex; align-items:center; gap:8px; flex: 1; min-width: 220px;">
 						<i class="ph-bold ph-magnifying-glass" style="color: var(--text-muted);"></i>
 						<input type="text" id="input-busca-contratos" class="select-sort" style="flex:1; cursor:text; background-color:#ffffff;" placeholder="Buscar por fornecedor/objeto..." oninput="renderContratosAcompanhamento()">
@@ -724,6 +720,16 @@
 						<table>
 							<thead><tr><th class="col-contrato-forn">Fornecedor / Objeto</th><th class="col-contrato-venc">Vencimento</th><th class="col-contrato-valor">Total Previsto (Ano)</th><th class="col-contrato-resp">Responsável</th></tr></thead>
 							<tbody id="contratos-futuros-body"></tbody>
+							</table>
+						</div>
+					</div>
+
+					<div class="chart-card" id="contratos-extras-grupo" style="min-height: auto; grid-column: 1 / -1; display: none;">
+						<div class="chart-title" style="margin-bottom: 16px;" title="Custos previstos que ainda não se sabe se entrarão no orçamento. Não estão somados nos demais cartões, gráficos e tabelas desta tela. Aqui só há o total geral previsto e gasto (sem totais por mês).">Custos Adicionais Previstos (fora dos totais do orçamento) ⓘ</div>
+						<div class="table-responsive" style="max-height: 360px;">
+							<table>
+								<thead><tr><th class="col-contrato-forn">Fornecedor / Objeto</th><th class="col-contrato-tipo">Periodicidade</th><th class="col-contrato-valor">Total Previsto</th><th class="col-contrato-valor">Total Gasto</th></tr></thead>
+								<tbody id="contratos-extras-body"></tbody>
 							</table>
 						</div>
 					</div>
