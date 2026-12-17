@@ -1,4 +1,8 @@
 /* Modal Popup Design */
+/* Modal do organograma: clique alterna entre ajustado à tela e ampliado (com rolagem) */
+#image-modal img { margin: auto; cursor: zoom-in; }
+#image-modal > div.image-zoomed { justify-content: flex-start !important; align-items: flex-start !important; }
+#image-modal img.zoomed { max-width: none !important; max-height: none !important; width: 2700px !important; flex-shrink: 0; cursor: zoom-out; }
 .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(15, 23, 42, 0.6); display: none; justify-content: center; align-items: center; z-index: 2000; padding: var(--space-5); backdrop-filter: blur(4px); animation: modalOverlayIn var(--transition-base); }
 .modal-card { background: var(--card-bg); border-radius: var(--radius-xl); width: 100%; max-width: 750px; display: flex; flex-direction: column; max-height: 90vh; box-shadow: var(--shadow-xl); animation: modalCardIn 0.2s cubic-bezier(0.4, 0, 0.2, 1); }
 .modal-header { background-color: var(--gray-50); padding: var(--space-5); border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; border-radius: var(--radius-xl) var(--radius-xl) 0 0; }

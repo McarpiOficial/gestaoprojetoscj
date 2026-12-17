@@ -132,7 +132,24 @@ function openProjectModal(projectId) {
 function closeModal() { closeModalWithA11y('detail-modal'); }
 
 function openImageModal() { openModalWithA11y('image-modal'); }
-function closeImageModal() { closeModalWithA11y('image-modal'); }
+function closeImageModal() {
+    // Sempre reabre ajustado à tela, mesmo que tenha sido fechado com zoom.
+    setImageZoom(false);
+    closeModalWithA11y('image-modal');
+}
+function setImageZoom(on) {
+    const img = document.getElementById('image-modal-img');
+    if (!img) return;
+    img.classList.toggle('zoomed', on);
+    // O contêiner centraliza a imagem; ampliada, ela precisa alinhar ao início para
+    // que o lado esquerdo/topo não fique cortado e inalcançável pela rolagem.
+    if (img.parentElement) img.parentElement.classList.toggle('image-zoomed', on);
+}
+// Alterna entre "ajustado à tela" e "tamanho ampliado" (com rolagem) para ler os nomes.
+function toggleImageZoom() {
+    const img = document.getElementById('image-modal-img');
+    if (img) setImageZoom(!img.classList.contains('zoomed'));
+}
 
 // Modal genérico de lista, usado pelos cards clicáveis do Resumo Executivo (Em Atraso,
 // Estagnados, Entregues no Mês) e pelo popup de bolha da Matriz Eisenhower para detalhar
