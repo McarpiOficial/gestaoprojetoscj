@@ -624,7 +624,11 @@
 
 			<section id="pane-contratos-acompanhamento" class="view-pane">
 				<div class="table-toolbar" style="justify-content: space-between; flex-wrap: wrap; row-gap: 12px;">
-					<div style="display:flex; align-items:center; gap:8px; flex: 1; min-width: 220px;">
+					<div style="display:flex; align-items:center; gap:8px;">
+							<label for="select-ano-contratos">Visão:</label>
+							<select id="select-ano-contratos" class="select-sort" onchange="setContratosAno(this.value)"></select>
+						</div>
+						<div style="display:flex; align-items:center; gap:8px; flex: 1; min-width: 220px;">
 						<i class="ph-bold ph-magnifying-glass" style="color: var(--text-muted);"></i>
 						<input type="text" id="input-busca-contratos" class="select-sort" style="flex:1; cursor:text; background-color:#ffffff;" placeholder="Buscar por fornecedor/objeto..." oninput="renderContratosAcompanhamento()">
 					</div>
@@ -657,6 +661,12 @@
 			</section>
 
 			<section id="pane-contratos-indicadores" class="view-pane">
+					<div class="table-toolbar" style="justify-content: flex-end; margin-bottom: 12px;">
+						<div style="display:flex; align-items:center; gap:8px;">
+							<label for="select-ano-contratos-ind">Visão:</label>
+							<select id="select-ano-contratos-ind" class="select-sort" onchange="setContratosAno(this.value)"></select>
+						</div>
+					</div>
 				<div class="kpi-grid">
 					<div class="kpi-card"><h3>Contratos a Vencer no Ano</h3><p id="contratos-count-a-vencer" style="color: var(--color-danger);">0</p></div>
 					<div class="kpi-card"><h3>Contratos Ativos</h3><p id="contratos-count-ativos">0</p></div>
@@ -667,7 +677,8 @@
 					<div class="kpi-card"><h3 id="contratos-total-previsto-mes-ant-title">Total Previsto (até o mês anterior)</h3><p id="contratos-total-previsto-mes-ant" style="font-size: var(--fs-3xl); color: var(--gray-600);">R$ 0</p></div>
 					<div class="kpi-card"><h3 id="contratos-total-gasto-mes-ant-title">Total Gasto (até o mês anterior)</h3><p id="contratos-total-gasto-mes-ant" style="font-size: var(--fs-3xl); color: var(--color-primary);">R$ 0</p></div>
 					<div class="kpi-card"><h3>Valor Economizado</h3><p id="contratos-valor-economizado" style="font-size: var(--fs-3xl); color: var(--color-success);">R$ 0</p></div>
-					<div class="kpi-card" title="Soma da coluna Valor Venda da aba 'Proposta Comercial' da planilha de projetos"><h3>Proposta Aprovadas (ano) ⓘ</h3><p id="contratos-propostas-aprovadas" style="font-size: var(--fs-3xl); color: var(--color-success);">R$ 0</p></div>
+					<div class="kpi-card" id="contratos-extras-card" style="display:none;" title="Custos previstos que ainda não se sabe se entrarão no orçamento. Não estão somados nos demais cartões, gráficos e tabelas."><h3>Custos Adicionais Previstos ⓘ</h3><p id="contratos-extras-previsto" style="font-size: var(--fs-3xl); color: var(--gray-600);">R$ 0</p><span id="contratos-extras-gasto" style="font-size: var(--fs-xs); color: var(--text-muted);"></span></div>
+						<div class="kpi-card" title="Soma da coluna Valor Venda da aba 'Proposta Comercial' da planilha de projetos"><h3>Proposta Aprovadas (ano) ⓘ</h3><p id="contratos-propostas-aprovadas" style="font-size: var(--fs-3xl); color: var(--color-success);">R$ 0</p></div>
 				</div>
 
 				<div class="chart-card" style="min-height: auto; grid-column: 1 / -1; margin-bottom: 20px;">
@@ -683,7 +694,7 @@
 
 				<div class="dashboard-grid">
 					<div class="chart-card" style="grid-column: 1 / -1;">
-						<div class="chart-title" style="margin-bottom:16px;">Previsto × Gasto por Mês (Ano Corrente)</div>
+						<div class="chart-title" id="contratos-chart-mensal-title" style="margin-bottom:16px;">Previsto × Gasto por Mês</div>
 						<div class="chart-container-box"><canvas id="chartContratosOrcamento"></canvas></div>
 					</div>
 

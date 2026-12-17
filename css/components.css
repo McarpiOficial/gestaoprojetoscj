@@ -206,6 +206,10 @@
 
 /* Contratos (aba Em Execução 2026): linha destacada quando o vencimento cai neste ano, e badges
    de desvio orçamentário (Total Gasto vs Total Previsto) usados no card de Indicadores Gestão. */
+/* Grupo "Custos Adicionais Previstos" no fim da tabela de Acompanhamento (fora dos totais do orçamento). */
+.table-responsive tr.row-contrato-extras-title td { background-color: var(--gray-100, #f1f5f9); font-weight: var(--fw-bold); color: var(--text-title); border-top: 3px solid var(--border); }
+.table-responsive tr.row-contrato-extras-title .extras-note { font-weight: var(--fw-regular, 400); font-size: var(--fs-xs); color: var(--text-muted); }
+.table-responsive tr.row-contrato-extras-total td { background-color: var(--gray-50, #f8fafc); font-weight: var(--fw-bold); border-top: 2px solid var(--border); }
 .table-responsive tr.row-contract-expiring td { background-color: var(--color-danger-light); }
 .table-responsive tr.row-contract-expiring:hover td { background-color: var(--color-danger-soft); }
 .table-responsive tr.row-contract-expiring .col-contrato-forn { color: var(--color-danger); font-weight: var(--fw-semibold); }

@@ -27,8 +27,13 @@ let lastSearchTerm = "";
 
 let activeSorts = { ativos: 'none', parados: 'none', backlog: 'none', suspensos: 'none', encerrados: 'none', ciintec: 'none' };
 
-// Contratos (aba Em Execução 2026) — planilha separada do portfólio de projetos.
+// Contratos — planilha separada do portfólio de projetos, uma aba por ano (CONTRATOS_ABAS).
+// contractsList/contractsExtras refletem sempre o ano selecionado (contratosAnoSelecionado);
+// contratosByYear guarda os dados já lidos de cada ano: { [ano]: { contracts, extras } | { erro: true } }.
 let contractsList = [];
+let contractsExtras = []; // "Custos Adicionais Previstos" do ano selecionado (fora dos totais do orçamento)
+let contratosByYear = {};
+let contratosAnoSelecionado = null;
 let chartContratosOrcamentoInstance = null;
 let chartContratosAcumuladoMesInstance = null;
 

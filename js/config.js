@@ -8,9 +8,14 @@ const SPREADSHEET_ID = "1PXqVV1taHoanBwtE8IfqAg2ApkDJBmZyz7Wi8F3pinM";
 const PREFEITURA_SHEET_NAME = "Resumo Reuniao Prefeito";
 
 // Planilha de Contratos — arquivo separado do portfólio de projetos, lida independentemente
-// da cadeia principal (ver js/render-contratos.js). Só a aba "Em Execução 2026" é usada.
+// da cadeia principal (ver js/render-contratos.js). Uma aba por ano (série histórica): para
+// incluir um novo ano, basta acrescentar uma linha em CONTRATOS_ABAS com o nome exato da aba.
+// ATENÇÃO: o Google Sheets devolve silenciosamente a 1ª aba quando o nome informado não existe.
 const CONTRATOS_SPREADSHEET_ID = "1qp4y5wHSpQosfdkHg5xOWILmePPIQ2TnzlHHsNjhxgU";
-const CONTRATOS_SHEET_NAME = "Em Execução 2026";
+const CONTRATOS_ABAS = [
+    { ano: 2026, sheet: "Em Execução 2026", rotulo: "2026 — Em execução" },
+    { ano: 2027, sheet: "Previsto 2027", rotulo: "2027 — Previsto" }
+];
 // Nº de meses à frente considerados na grid "vencimento em 5 meses" do card de Indicadores Gestão.
 const CONTRATOS_VENCIMENTO_JANELA_MESES = 5;
 
