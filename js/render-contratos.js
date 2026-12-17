@@ -1,4 +1,4 @@
-// Contratos: lê a aba "Planejado2026" de uma planilha separada do portfólio de projetos
+// Contratos: lê a aba "Em Execução 2026" de uma planilha separada do portfólio de projetos
 // (ver CONTRATOS_SPREADSHEET_ID/CONTRATOS_SHEET_NAME em js/config.js). Independente da cadeia
 // principal de fetch — se falhar, só as views de Contratos ficam indisponíveis.
 //

@@ -204,7 +204,7 @@
 .aging-warning { background-color: var(--color-warning-soft); color: var(--color-warning-dark); }
 .aging-critical { background-color: var(--color-danger-soft); color: var(--color-danger); }
 
-/* Contratos (aba Planejado2026): linha destacada quando o vencimento cai neste ano, e badges
+/* Contratos (aba Em Execução 2026): linha destacada quando o vencimento cai neste ano, e badges
    de desvio orçamentário (Total Gasto vs Total Previsto) usados no card de Indicadores Gestão. */
 .table-responsive tr.row-contract-expiring td { background-color: var(--color-danger-light); }
 .table-responsive tr.row-contract-expiring:hover td { background-color: var(--color-danger-soft); }

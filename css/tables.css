@@ -59,7 +59,7 @@ tr:hover td { background-color: var(--gray-50); }
 .col-aging { width: 12%; text-align: center; white-space: nowrap; }
 .col-acoes { width: 5%; text-align: center; }
 
-/* Contratos (aba Planejado2026) */
+/* Contratos (aba Em Execução 2026) */
 .col-contrato-forn { width: 45%; }
 .col-contrato-venc { width: 13%; text-align: center; white-space: nowrap; }
 .col-contrato-tipo { width: 17%; text-align: center; }

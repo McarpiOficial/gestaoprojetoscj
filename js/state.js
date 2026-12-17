@@ -27,7 +27,7 @@ let lastSearchTerm = "";
 
 let activeSorts = { ativos: 'none', parados: 'none', backlog: 'none', suspensos: 'none', encerrados: 'none', ciintec: 'none' };
 
-// Contratos (aba Planejado2026) — planilha separada do portfólio de projetos.
+// Contratos (aba Em Execução 2026) — planilha separada do portfólio de projetos.
 let contractsList = [];
 let chartContratosOrcamentoInstance = null;
 let chartContratosAcumuladoMesInstance = null;
